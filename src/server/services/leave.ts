@@ -3,7 +3,7 @@
 // Balances are computed, never stored: policy + hire date + worked minutes −
 // approved usage. Leave never blocks time entries (parallel model).
 
-import { and, asc, desc, eq, gte, inArray, isNull, lte, sql } from 'drizzle-orm'
+import { and, asc, count, desc, eq, gte, inArray, isNull, lte, notExists, sql, type SQL } from 'drizzle-orm'
 import { localDateOf, localDayBoundariesUtcMs } from '~/lib/dayMath'
 import { HttpError } from '~/lib/errors'
 import {
@@ -21,7 +21,8 @@ import {
 } from '~/lib/schemas/leave'
 import type { LeaveTypeInput } from '~/lib/schemas/leave'
 import { hasRole, type SessionContext } from '~/server/context'
-import { schema } from '~/server/db'
+import { existsRow, insertIf } from '~/server/conditionalWrite'
+import { schema, type Db } from '~/server/db'
 import { inChunks } from '~/server/inChunks'
 import { assertCanEditWorker } from '~/server/guards/worker'
 import type { Deps } from './deps'
@@ -278,6 +279,79 @@ async function requestViewById(deps: Deps, id: string): Promise<LeaveRequestView
   return { ...toViewShell(r), typeName: t?.name ?? '?', workerName: await workerDisplayName(deps, r.workerId) }
 }
 
+const LIVE_STATUSES: ('submitted' | 'approved')[] = ['submitted', 'approved']
+
+const gatesOnBalance = (t: { minutesPerYear: number; accrualRatePer10k: number }) =>
+  t.minutesPerYear > 0 || t.accrualRatePer10k > 0
+
+// Inclusive-day overlap against this worker's submitted/approved leave, any type.
+const overlappingLeaveQuery = (db: Db, workerId: string, startDay: string, endDay: string) =>
+  db
+    .select({ id: leaveRequests.id })
+    .from(leaveRequests)
+    .where(
+      and(
+        eq(leaveRequests.workerId, workerId),
+        inArray(leaveRequests.status, LIVE_STATUSES),
+        lte(leaveRequests.startDay, endDay),
+        gte(leaveRequests.endDay, startDay),
+      ),
+    )
+
+async function assertNoLeaveOverlap(db: Db, workerId: string, startDay: string, endDay: string): Promise<void> {
+  const [conflict] = await overlappingLeaveQuery(db, workerId, startDay, endDay).limit(1)
+  if (conflict) throw new HttpError(409, 'LEAVE_OVERLAP', 'endDay', { conflictingId: conflict.id })
+}
+
+async function assertSubmitBalance(deps: Deps, ctx: SessionContext, workerId: string, typeId: string, minutes: number): Promise<void> {
+  const balances = await leaveBalancesFor(deps, ctx, workerId)
+  const b = balances.find((x) => x.type.id === typeId)
+  const available = b?.availableMinutes ?? 0
+  if (available - (b?.pendingMinutes ?? 0) - minutes < 0) {
+    throw new HttpError(409, 'LEAVE_INSUFFICIENT_BALANCE', 'typeId', { availableMinutes: available })
+  }
+}
+
+async function assertApproveBalance(deps: Deps, ctx: SessionContext, workerId: string, typeId: string, minutes: number): Promise<void> {
+  const balances = await leaveBalancesFor(deps, ctx, workerId)
+  const available = balances.find((x) => x.type.id === typeId)?.availableMinutes ?? 0
+  if (available - minutes < 0) {
+    throw new HttpError(409, 'LEAVE_INSUFFICIENT_BALANCE', 'typeId', { availableMinutes: available })
+  }
+}
+
+// Balances are computed in JS, so the write can't re-check them. It checks this count instead. Requests are
+// never deleted and approved rows never change status, so a count can only rise; read it before the balance.
+const requestCountQuery = (db: Db, workerId: string, typeId: string, status?: 'approved') =>
+  db
+    .select({ n: count() })
+    .from(leaveRequests)
+    .where(
+      and(
+        eq(leaveRequests.workerId, workerId),
+        eq(leaveRequests.typeId, typeId),
+        status ? eq(leaveRequests.status, status) : undefined,
+      ),
+    )
+
+const unchangedCount = (query: ReturnType<typeof requestCountQuery>, seen: number) => sql`(${query}) = ${seen}`
+
+// The event goes first, written only if the request is still submitted (and `guard` holds); the status
+// change applies only if that event landed. Returns whether it did.
+async function decide(
+  db: Db,
+  id: string,
+  event: ReturnType<typeof leaveEventRow>,
+  set: Partial<typeof leaveRequests.$inferInsert>,
+  guard?: SQL,
+): Promise<boolean> {
+  await db.batch([
+    insertIf(db, leaveEvents, event, existsRow(db, leaveRequests.id, id, eq(leaveRequests.status, 'submitted'), guard)),
+    db.update(leaveRequests).set(set).where(and(eq(leaveRequests.id, id), existsRow(db, leaveEvents.id, event.id))),
+  ])
+  return !!(await db.select({ id: leaveEvents.id }).from(leaveEvents).where(eq(leaveEvents.id, event.id)).get())
+}
+
 export async function submitLeaveRequest(
   deps: Deps,
   ctx: SessionContext,
@@ -286,7 +360,8 @@ export async function submitLeaveRequest(
   const workerId = input.workerId ?? ctx.workerId
   if (!workerId) throw new HttpError(403, 'FORBIDDEN')
   await assertCanEditWorker(ctx, workerId)
-  const [type] = await deps.db
+  const { db } = deps
+  const [type] = await db
     .select()
     .from(leaveTypes)
     .where(and(eq(leaveTypes.id, input.typeId), isNull(leaveTypes.archivedAt)))
@@ -296,46 +371,43 @@ export async function submitLeaveRequest(
   if (input.endDay < input.startDay) throw new HttpError(400, 'END_BEFORE_START', 'endDay')
   if (workdaysInclusive(input.startDay, input.endDay) === 0) throw new HttpError(400, 'LEAVE_NO_WORKDAYS', 'endDay')
 
-  // inclusive-day overlap against this worker's submitted/approved leave, any type
-  const own = await deps.db
-    .select({ id: leaveRequests.id, startDay: leaveRequests.startDay, endDay: leaveRequests.endDay })
-    .from(leaveRequests)
-    .where(
-      and(
-        eq(leaveRequests.workerId, workerId),
-        inArray(leaveRequests.status, ['submitted', 'approved']),
-      ),
-    )
-  const conflict = own.find((r) => !(r.endDay < input.startDay || r.startDay > input.endDay))
-  if (conflict) throw new HttpError(409, 'LEAVE_OVERLAP', 'endDay', { conflictingId: conflict.id })
-
-  // balance gate only when the policy actually grants something
+  await assertNoLeaveOverlap(db, workerId, input.startDay, input.endDay)
   const minutes = requestMinutes(input.startDay, input.endDay, input.minutesPerDay)
-  if (type.minutesPerYear > 0 || type.accrualRatePer10k > 0) {
-    const balances = await leaveBalancesFor(deps, ctx, workerId)
-    const b = balances.find((x) => x.type.id === type.id)
-    const available = b?.availableMinutes ?? 0
-    if (available - (b?.pendingMinutes ?? 0) - minutes < 0) {
-      throw new HttpError(409, 'LEAVE_INSUFFICIENT_BALANCE', 'typeId', { availableMinutes: available })
-    }
-  }
+  const gated = gatesOnBalance(type)
+  const [seen] = await requestCountQuery(db, workerId, type.id)
+  if (gated) await assertSubmitBalance(deps, ctx, workerId, type.id, minutes)
 
   const now = deps.now()
   const id = crypto.randomUUID()
-  await deps.db.insert(leaveRequests).values({
+  const row = {
     id,
     workerId,
     typeId: type.id,
     startDay: input.startDay,
     endDay: input.endDay,
     minutesPerDay: input.minutesPerDay,
-    status: 'submitted',
+    status: 'submitted' as const,
     reason: input.reason ?? null,
     submittedAt: now,
     submittedBy: ctx.workerId!,
-  })
-  await deps.db.insert(leaveEvents).values(leaveEventRow(id, 'submit', ctx.workerId!, input.reason ?? null, now))
-  return (await requestViewById(deps, id))!
+  }
+  await db.batch([
+    insertIf(
+      db,
+      leaveRequests,
+      row,
+      and(
+        notExists(overlappingLeaveQuery(db, workerId, input.startDay, input.endDay)),
+        gated ? unchangedCount(requestCountQuery(db, workerId, type.id), seen!.n) : undefined,
+      )!,
+    ),
+    insertIf(db, leaveEvents, leaveEventRow(id, 'submit', ctx.workerId!, input.reason ?? null, now), existsRow(db, leaveRequests.id, id)),
+  ])
+  const view = await requestViewById(deps, id)
+  if (view) return view
+  await assertNoLeaveOverlap(db, workerId, input.startDay, input.endDay)
+  if (gated) await assertSubmitBalance(deps, ctx, workerId, type.id, minutes)
+  throw new HttpError(409, 'EDIT_CONFLICT')
 }
 
 export async function cancelLeaveRequest(
@@ -348,13 +420,12 @@ export async function cancelLeaveRequest(
   // cancel is owner-or-admin — narrower than assertCanEditWorker (no supervisor cancel)
   if (r.workerId !== ctx.workerId && !hasRole(ctx, 'admin')) throw new HttpError(403, 'FORBIDDEN_TARGET', 'workerId')
   const now = deps.now()
-  const rows = await deps.db
-    .update(leaveRequests)
-    .set({ status: 'cancelled', decidedAt: now, decidedBy: ctx.workerId! })
-    .where(and(eq(leaveRequests.id, input.id), eq(leaveRequests.status, 'submitted')))
-    .returning({ id: leaveRequests.id })
-  if (rows.length === 0) throw new HttpError(409, 'INVALID_TRANSITION') // approvals-style optimistic guard
-  await deps.db.insert(leaveEvents).values(leaveEventRow(input.id, 'cancel', ctx.workerId!, null, now))
+  const landed = await decide(deps.db, input.id, leaveEventRow(input.id, 'cancel', ctx.workerId!, null, now), {
+    status: 'cancelled',
+    decidedAt: now,
+    decidedBy: ctx.workerId!,
+  })
+  if (!landed) throw new HttpError(409, 'INVALID_TRANSITION')
   return (await requestViewById(deps, input.id))!
 }
 
@@ -372,27 +443,30 @@ export async function approveLeaveRequest(
   input: ApproveLeaveInput,
 ): Promise<LeaveRequestView> {
   assertModerator(ctx)
-  const [r] = await deps.db.select().from(leaveRequests).where(eq(leaveRequests.id, input.id)).limit(1)
+  const { db } = deps
+  const [r] = await db.select().from(leaveRequests).where(eq(leaveRequests.id, input.id)).limit(1)
   if (!r) throw new HttpError(404, 'LEAVE_NOT_FOUND', 'id')
   assertNotOwnRequest(ctx, r.workerId)
   // re-check the balance at decision time — other requests may have been approved since submit
-  const [type] = await deps.db.select().from(leaveTypes).where(eq(leaveTypes.id, r.typeId)).limit(1)
+  const [type] = await db.select().from(leaveTypes).where(eq(leaveTypes.id, r.typeId)).limit(1)
   const minutes = requestMinutes(r.startDay, r.endDay, r.minutesPerDay)
-  if (type && (type.minutesPerYear > 0 || type.accrualRatePer10k > 0)) {
-    const balances = await leaveBalancesFor(deps, ctx, r.workerId)
-    const b = balances.find((x) => x.type.id === r.typeId)
-    if ((b?.availableMinutes ?? 0) - minutes < 0) {
-      throw new HttpError(409, 'LEAVE_INSUFFICIENT_BALANCE', 'typeId', { availableMinutes: b?.availableMinutes ?? 0 })
-    }
-  }
+  const gated = !!type && gatesOnBalance(type)
+  const [seen] = await requestCountQuery(db, r.workerId, r.typeId, 'approved')
+  if (gated) await assertApproveBalance(deps, ctx, r.workerId, r.typeId, minutes)
   const now = deps.now()
-  const rows = await deps.db
-    .update(leaveRequests)
-    .set({ status: 'approved', decidedAt: now, decidedBy: ctx.workerId!, decisionReason: input.comment ?? null })
-    .where(and(eq(leaveRequests.id, input.id), eq(leaveRequests.status, 'submitted')))
-    .returning({ id: leaveRequests.id })
-  if (rows.length === 0) throw new HttpError(409, 'INVALID_TRANSITION')
-  await deps.db.insert(leaveEvents).values(leaveEventRow(input.id, 'approve', ctx.workerId!, input.comment ?? null, now))
+  const landed = await decide(
+    db,
+    input.id,
+    leaveEventRow(input.id, 'approve', ctx.workerId!, input.comment ?? null, now),
+    { status: 'approved', decidedAt: now, decidedBy: ctx.workerId!, decisionReason: input.comment ?? null },
+    gated ? unchangedCount(requestCountQuery(db, r.workerId, r.typeId, 'approved'), seen!.n) : undefined,
+  )
+  if (!landed) {
+    const [current] = await db.select({ status: leaveRequests.status }).from(leaveRequests).where(eq(leaveRequests.id, input.id)).limit(1)
+    if (current?.status !== 'submitted') throw new HttpError(409, 'INVALID_TRANSITION')
+    if (gated) await assertApproveBalance(deps, ctx, r.workerId, r.typeId, minutes)
+    throw new HttpError(409, 'EDIT_CONFLICT')
+  }
   return (await requestViewById(deps, input.id))!
 }
 
@@ -406,13 +480,13 @@ export async function rejectLeaveRequest(
   if (!r) throw new HttpError(404, 'LEAVE_NOT_FOUND', 'id')
   assertNotOwnRequest(ctx, r.workerId)
   const now = deps.now()
-  const rows = await deps.db
-    .update(leaveRequests)
-    .set({ status: 'rejected', decidedAt: now, decidedBy: ctx.workerId!, decisionReason: input.reason })
-    .where(and(eq(leaveRequests.id, input.id), eq(leaveRequests.status, 'submitted')))
-    .returning({ id: leaveRequests.id })
-  if (rows.length === 0) throw new HttpError(409, 'INVALID_TRANSITION')
-  await deps.db.insert(leaveEvents).values(leaveEventRow(input.id, 'reject', ctx.workerId!, input.reason, now))
+  const landed = await decide(deps.db, input.id, leaveEventRow(input.id, 'reject', ctx.workerId!, input.reason, now), {
+    status: 'rejected',
+    decidedAt: now,
+    decidedBy: ctx.workerId!,
+    decisionReason: input.reason,
+  })
+  if (!landed) throw new HttpError(409, 'INVALID_TRANSITION')
   return (await requestViewById(deps, input.id))!
 }
 

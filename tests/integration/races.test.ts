@@ -5,6 +5,13 @@ import { ids } from '~/server/fixtures/demo'
 import * as schema from '../../drizzle/schema'
 import { createInterval, deleteInterval, updateInterval } from '~/server/services/intervals'
 import { approveWeek, rejectWeek, submitWeek, unlockWeek } from '~/server/services/approvals'
+import {
+  approveLeaveRequest,
+  cancelLeaveRequest,
+  rejectLeaveRequest,
+  submitLeaveRequest,
+  upsertLeaveType,
+} from '~/server/services/leave'
 
 // Two requests started together interleave at every await, so both read before either writes.
 // The checks inside each write must still hold.
@@ -132,5 +139,120 @@ describe('concurrent approval transitions', () => {
     ])
     expect(outcomes(results).sort()).toEqual(['INVALID_TRANSITION', 'ok'])
     expect((await eventsOf('approve')).length + (await eventsOf('reject')).length).toBe(1)
+  })
+})
+
+describe('concurrent leave writes', () => {
+  const { leaveEvents, leaveRequests } = schema
+  const monday = { a: '2026-09-07', b: '2026-09-08', c: '2026-09-14', d: '2026-09-15' }
+  // 1440 minutes covers one two-day request of 960, not two.
+  const tightType = () =>
+    upsertLeaveType(deps(), asUser('admin'), {
+      key: 'race',
+      name: 'Race leave',
+      paid: true,
+      accrualMethod: 'annual_allotment',
+      minutesPerYear: 1440,
+      accrualRatePer10k: 0,
+      maxCarryOverMinutes: 0,
+      yearBasis: 'calendar',
+    })
+  const submit = (typeId: string, startDay: string, endDay: string) =>
+    submitLeaveRequest(deps(), op, { typeId, startDay, endDay, minutesPerDay: 480 })
+  const pending = async (id: string, typeId: string, startDay: string, endDay: string) => {
+    await db.insert(leaveRequests).values({
+      id,
+      workerId: ids.opWorker,
+      typeId,
+      startDay,
+      endDay,
+      minutesPerDay: 480,
+      status: 'submitted',
+      submittedAt: at(1, 9),
+      submittedBy: ids.opWorker,
+    })
+  }
+  const eventsOf = (requestId: string) => db.select().from(leaveEvents).where(eq(leaveEvents.requestId, requestId)).all()
+
+  beforeEach(async () => {
+    await db.delete(leaveEvents)
+    await db.delete(leaveRequests)
+  })
+
+  it('two overlapping requests: exactly one lands, with its event', async () => {
+    const type = await tightType()
+    const results = await Promise.allSettled([submit(type.id, monday.a, monday.b), submit(type.id, monday.b, monday.b)])
+    expect(outcomes(results).sort()).toEqual(['LEAVE_OVERLAP', 'ok'])
+    expect(await db.select().from(leaveRequests).all()).toHaveLength(1)
+    expect(await db.select().from(leaveEvents).all()).toHaveLength(1)
+  })
+
+  it('two separate requests that only fit one at a time: the second is refused', async () => {
+    const type = await tightType()
+    const results = await Promise.allSettled([submit(type.id, monday.a, monday.b), submit(type.id, monday.c, monday.d)])
+    expect(outcomes(results).sort()).toEqual(['LEAVE_INSUFFICIENT_BALANCE', 'ok'])
+    expect(await db.select().from(leaveRequests).all()).toHaveLength(1)
+  })
+
+  it('two separate requests that both fit: the loser is told to retry, and a retry lands', async () => {
+    const type = await tightType()
+    const results = await Promise.allSettled([submit(type.id, monday.a, monday.a), submit(type.id, monday.c, monday.c)])
+    expect(outcomes(results).sort()).toEqual(['EDIT_CONFLICT', 'ok'])
+    const [landed] = await db.select().from(leaveRequests).all()
+    const retryDay = landed!.startDay === monday.a ? monday.c : monday.a
+    await expect(submit(type.id, retryDay, retryDay)).resolves.toMatchObject({ status: 'submitted' })
+  })
+
+  it('two approvals that only fit one at a time: the second is refused', async () => {
+    const type = await tightType()
+    await pending('lr-a', type.id, monday.a, monday.b)
+    await pending('lr-b', type.id, monday.c, monday.d)
+    const results = await Promise.allSettled([
+      approveLeaveRequest(deps(), billing, { id: 'lr-a' }),
+      approveLeaveRequest(deps(), billing, { id: 'lr-b' }),
+    ])
+    expect(outcomes(results).sort()).toEqual(['LEAVE_INSUFFICIENT_BALANCE', 'ok'])
+    const rows = await db.select().from(leaveRequests).where(eq(leaveRequests.status, 'approved')).all()
+    expect(rows).toHaveLength(1)
+    expect(await db.select().from(leaveEvents).all()).toHaveLength(1)
+  })
+
+  it('a double approve records one approval', async () => {
+    const type = await tightType()
+    await pending('lr-a', type.id, monday.a, monday.a)
+    const results = await Promise.allSettled([
+      approveLeaveRequest(deps(), billing, { id: 'lr-a' }),
+      approveLeaveRequest(deps(), billing, { id: 'lr-a' }),
+    ])
+    expect(outcomes(results).sort()).toEqual(['INVALID_TRANSITION', 'ok'])
+    expect(await eventsOf('lr-a')).toHaveLength(1)
+  })
+
+  it('approve and cancel together: one wins and only its event is recorded', async () => {
+    const type = await tightType()
+    await pending('lr-a', type.id, monday.a, monday.a)
+    const results = await Promise.allSettled([
+      approveLeaveRequest(deps(), billing, { id: 'lr-a' }),
+      cancelLeaveRequest(deps(), op, { id: 'lr-a' }),
+    ])
+    expect(outcomes(results).sort()).toEqual(['INVALID_TRANSITION', 'ok'])
+    const row = await db.select().from(leaveRequests).where(eq(leaveRequests.id, 'lr-a')).get()
+    const events = await eventsOf('lr-a')
+    expect(events).toHaveLength(1)
+    expect(events[0]!.kind).toBe(row!.status === 'approved' ? 'approve' : 'cancel')
+  })
+
+  it('approve and reject together: one wins and only its event is recorded', async () => {
+    const type = await tightType()
+    await pending('lr-a', type.id, monday.a, monday.a)
+    const results = await Promise.allSettled([
+      approveLeaveRequest(deps(), billing, { id: 'lr-a' }),
+      rejectLeaveRequest(deps(), billing, { id: 'lr-a', reason: 'no' }),
+    ])
+    expect(outcomes(results).sort()).toEqual(['INVALID_TRANSITION', 'ok'])
+    const row = await db.select().from(leaveRequests).where(eq(leaveRequests.id, 'lr-a')).get()
+    const events = await eventsOf('lr-a')
+    expect(events).toHaveLength(1)
+    expect(events[0]!.kind).toBe(row!.status === 'approved' ? 'approve' : 'reject')
   })
 })
