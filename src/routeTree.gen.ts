@@ -22,6 +22,7 @@ import { Route as AppProjectsRouteImport } from './routes/_app/projects'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppTeamRouteImport } from './routes/_app/team'
 import { Route as AppTodayRouteImport } from './routes/_app/today'
+import { Route as AppWeekRouteImport } from './routes/_app/week'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
 import { Route as AppAdminJobsRouteImport } from './routes/_app/admin/jobs'
@@ -97,6 +98,11 @@ const AppTodayRoute = AppTodayRouteImport.update({
   path: '/today',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppWeekRoute = AppWeekRouteImport.update({
+  id: '/week',
+  path: '/week',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/team': typeof AppTeamRoute
   '/today': typeof AppTodayRoute
+  '/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
   '/dev/components': typeof DevComponentsRoute
   '/admin/jobs': typeof AppAdminJobsRoute
@@ -185,6 +192,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRoute
   '/team': typeof AppTeamRoute
   '/today': typeof AppTodayRoute
+  '/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
   '/dev/components': typeof DevComponentsRoute
   '/admin/jobs': typeof AppAdminJobsRoute
@@ -211,6 +219,7 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRoute
   '/_app/team': typeof AppTeamRoute
   '/_app/today': typeof AppTodayRoute
+  '/_app/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
   '/dev/components': typeof DevComponentsRoute
   '/_app/admin/jobs': typeof AppAdminJobsRoute
@@ -237,6 +246,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/team'
     | '/today'
+    | '/week'
     | '/api/health'
     | '/dev/components'
     | '/admin/jobs'
@@ -261,6 +271,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/team'
     | '/today'
+    | '/week'
     | '/api/health'
     | '/dev/components'
     | '/admin/jobs'
@@ -286,6 +297,7 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/team'
     | '/_app/today'
+    | '/_app/week'
     | '/api/health'
     | '/dev/components'
     | '/_app/admin/jobs'
@@ -399,6 +411,13 @@ declare module '@tanstack/react-router' {
       path: '/today'
       fullPath: '/today'
       preLoaderRoute: typeof AppTodayRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/week': {
+      id: '/_app/week'
+      path: '/week'
+      fullPath: '/week'
+      preLoaderRoute: typeof AppWeekRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/api/health': {
@@ -528,6 +547,7 @@ interface AppRouteRouteChildren {
   AppReportsRoute: typeof AppReportsRoute
   AppTeamRoute: typeof AppTeamRoute
   AppTodayRoute: typeof AppTodayRoute
+  AppWeekRoute: typeof AppWeekRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -540,6 +560,7 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppReportsRoute: AppReportsRoute,
   AppTeamRoute: AppTeamRoute,
   AppTodayRoute: AppTodayRoute,
+  AppWeekRoute: AppWeekRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

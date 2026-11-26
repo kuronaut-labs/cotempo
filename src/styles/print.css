@@ -148,7 +148,8 @@
 
 @media print {
   .no-print,
-  .app-nav {
+  .app-nav,
+  .tab-bar {
     display: none !important;
   }
 

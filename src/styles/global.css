@@ -112,17 +112,83 @@ samp {
 
 .spacer { flex: 1; }
 
-.nav-user {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--color-muted);
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: var(--tint-lavender);
+  color: var(--tint-lavender-text);
+  font: 600 12px/1 var(--font-mono);
 }
 
-/* The account dropdown is the phone-width affordance; desktop shows the plain
-   name + sign-out button. Unstyled here it would render in flow and double both. */
-.app-nav > .nav-menu {
+/* Account menu (desktop) and More (phone tab bar) share .menu-list. */
+.nav-menu,
+.tab-bar-more {
+  position: relative;
+}
+.nav-menu > summary,
+.tab-bar-more > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.nav-menu > summary::-webkit-details-marker,
+.tab-bar-more > summary::-webkit-details-marker {
   display: none;
 }
+.nav-menu > summary {
+  font: 500 14px/1 var(--font-body);
+  color: var(--color-muted);
+  padding: 10px 6px;
+}
+.nav-menu > summary:hover { color: var(--color-primary); }
+.menu-list {
+  position: absolute;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: var(--space-2);
+  background: var(--surface-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+.nav-menu > .menu-list {
+  right: 0;
+  top: calc(100% + 8px);
+}
+.app-nav .menu-list a,
+.menu-list a,
+.menu-signout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: none;
+  font: 500 14px/1 var(--font-body);
+  color: var(--color-primary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-list a:hover,
+.menu-signout:hover { background: var(--fill-hover); }
+.menu-list a.active { font-weight: 600; }
+.menu-signout {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--border-soft);
+  border-radius: 0;
+  padding-top: var(--space-1);
+}
+
+/* Phone-only bottom tabs; hidden on desktop. */
+.tab-bar { display: none; }
 
 .panel {
   background: var(--surface-card);
@@ -2173,59 +2239,52 @@ input[type='radio']:disabled:checked::after {
 .client-inline { display: none; }
 
 @media (max-width: 720px) {
-  .nav-user,
-  .app-nav > .nav-signout {
-    display: none;
-  }
+  /* Phones get the bottom tab bar instead of the top nav (redesign wave 2). */
+  .app-nav { display: none; }
+  .app-shell { padding-bottom: 84px; }
 
-  .app-nav > .nav-menu {
-    display: block;
-    position: relative;
+  .tab-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10; /* below in-page popovers (job picker 20, how-counted 30) */
+    display: flex;
+    justify-content: space-around;
+    height: 84px;
+    box-sizing: border-box;
+    padding-bottom: 24px;
+    background: var(--surface-base);
+    border-top: 1px solid var(--border-soft);
   }
-  .nav-menu > summary {
-    cursor: pointer;
-    list-style: none;
-    font: 500 14px/1 var(--font-body);
+  .tab-bar-item,
+  .tab-bar-more > summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 64px;
+    min-height: 44px;
+    padding-top: 8px;
+    font: 500 11px/1 var(--font-body);
     color: var(--color-muted);
-    padding: 10px 6px;
+    text-decoration: none;
   }
-  .nav-menu > summary::-webkit-details-marker {
-    display: none;
-  }
-  .nav-menu[open] {
+  .tab-bar-item.active,
+  .tab-bar-more[open] > summary { color: var(--color-primary); }
+  .tab-bar-icon { position: relative; display: inline-flex; }
+  .tab-bar-icon > .nav-badge {
     position: absolute;
-    right: var(--space-4);
-    top: 68px;
-    z-index: 30;
-    background: var(--surface-card);
-    border: 1px solid var(--border-card);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-2);
-    padding: var(--space-2);
-    min-width: 160px;
+    top: -6px;
+    left: 14px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 11px;
   }
-
-  .app-nav {
-    /* 44px icon squares for 8-9 links exceed a 360px phone's width; the bar
-       pans within itself (same pattern as .intervallist-wrap) rather than
-       widening the page. */
-    gap: 0;
-    padding: 0 var(--space-2);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .app-nav::-webkit-scrollbar { display: none; }
-  .app-nav a {
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border-bottom-width: 3px;
-    font-size: 0; /* icon-only; keep accessible via the link text element below */
-  }
-  .app-nav a > svg {
-    width: 15px;
-    height: 15px;
+  .tab-bar-more > .menu-list {
+    right: var(--space-2);
+    bottom: calc(100% + 8px);
   }
 
   .daymath .dm .k {

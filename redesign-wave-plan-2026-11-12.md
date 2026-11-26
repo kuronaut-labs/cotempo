@@ -29,7 +29,7 @@ Every screen wave depends on the labels and on a few pure helpers. Settling the 
 
 **Exit criterion:** `npm run check` is green with the three helpers unit-tested, the label decision is recorded, and the mockups are in the repo.
 
-## 2. App shell: four-item nav and phone tabs (S)
+## 2. App shell: four-item nav and phone tabs (S) [done 2026-11-26]
 
 Every later screen sits inside this shell, and the My week link needs to exist before its page does.
 
