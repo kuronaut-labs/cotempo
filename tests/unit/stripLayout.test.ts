@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { localDayBoundariesUtcMs } from '../../src/lib/dayMath'
+import { localDayBoundariesUtcMs, localInstantIso } from '../../src/lib/dayMath'
 import { assignRows, hourTicks, legendItems, stripWindow } from '../../src/lib/stripLayout'
 
 const TZ = 'Australia/Perth'
@@ -21,6 +21,28 @@ describe('stripWindow', () => {
   })
   it('returns the day when empty', () => {
     expect(stripWindow(DAY, [], TZ)).toEqual({ startMs: at('06:00'), endMs: at('22:00') })
+  })
+})
+
+describe('stripWindow on DST days', () => {
+  const LON = 'Europe/London'
+  const lon = (day: string, hhmm: string) => Date.parse(localInstantIso(day, hhmm, LON))
+  it('keeps 06–22 local and a 21:00 entry on a fall-back day', () => {
+    const day = localDayBoundariesUtcMs('2026-10-25', LON)
+    const w = stripWindow(day, [{ startMs: lon('2026-10-25', '21:00'), endMs: lon('2026-10-25', '21:45') }], LON)
+    expect(w).toEqual({ startMs: lon('2026-10-25', '06:00'), endMs: lon('2026-10-25', '22:00') })
+  })
+  it('expands to cover a 06:30 entry on a spring-forward day', () => {
+    const day = localDayBoundariesUtcMs('2026-03-29', LON)
+    const w = stripWindow(day, [{ startMs: lon('2026-03-29', '05:30'), endMs: lon('2026-03-29', '06:30') }], LON)
+    expect(w).toEqual({ startMs: lon('2026-03-29', '05:00'), endMs: lon('2026-03-29', '22:00') })
+  })
+  it('rounds to whole local hours in a half-hour zone', () => {
+    const KOL = 'Asia/Kolkata'
+    const day = localDayBoundariesUtcMs('2026-09-01', KOL)
+    const kol = (hhmm: string) => Date.parse(localInstantIso('2026-09-01', hhmm, KOL))
+    const w = stripWindow(day, [{ startMs: kol('05:40'), endMs: kol('22:10') }], KOL)
+    expect(w).toEqual({ startMs: kol('05:00'), endMs: kol('23:00') })
   })
 })
 

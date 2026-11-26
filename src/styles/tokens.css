@@ -46,6 +46,9 @@
 
   --premium-fill: #ca8a04;
   --premium-text: #793400;
+  /* Overlap card and "worth a look" callout tint (2026-11-12 mockups). */
+  --overlap-tint-bg: #fffaf2;
+  --overlap-tint-border: #f3d9b8;
 
   /* Spacing — base 16 */
   --space-1: 4px;
@@ -63,10 +66,11 @@
   --radius-lg: 12px;
   --radius-full: 9999px;
 
-  /* Elevation — Notion levels 1–2 only (no mockup/modal shadows here). */
+  /* Elevation — Notion levels 1–2; shadow-fab is the one exception (DESIGN.md). */
   --shadow-1: 0 1px 2px rgba(15, 15, 15, 0.04);
   --shadow-2: 0 4px 12px rgba(15, 15, 15, 0.08);
   --shadow-3: 0 16px 48px -8px rgba(15, 15, 15, 0.16);
+  --shadow-fab: 0 6px 16px rgba(55, 53, 47, 0.25); /* phone Add entry button only */
 
   /* Metric-close fallbacks: none of these families ship a metric-compatible
      fallback, so we fall back to the generic class and accept the reflow. */

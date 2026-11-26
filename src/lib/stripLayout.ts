@@ -1,4 +1,4 @@
-import { localHHMM, type Range } from '~/lib/dayMath'
+import { localDateOf, localHHMM, localInstantIso, type Range } from '~/lib/dayMath'
 
 /* Layout maths for the worked-window day strip (LD4/LD5). Pure, unit-tested;
    `stripBlocks` (rule 10) stays byte-identical — this complements it. */
@@ -6,20 +6,20 @@ import { localHHMM, type Range } from '~/lib/dayMath'
 /** The hour window the strip draws: 06–22 local by default, expanded to whole
     hours to cover any interval, clamped to the day. Empty intervals → the day. */
 export function stripWindow(day: Range, intervals: { startMs: number; endMs: number }[], tz: string, defaultStartHour = 6, defaultEndHour = 22): Range {
-  let startMin = defaultStartHour * 60
-  let endMin = defaultEndHour * 60
+  // Edges are real instants, not day.startMs + wall minutes, which drift an hour on DST days.
+  const date = localDateOf(day.startMs, tz)
+  const localHour = (h: number) => Date.parse(localInstantIso(date, `${String(h).padStart(2, '0')}:00`, tz))
+  let startMs = localHour(defaultStartHour)
+  let endMs = localHour(defaultEndHour)
   for (const iv of intervals) {
     // intersect with day to ignore neighbours
     const s = Math.max(iv.startMs, day.startMs)
     const e = Math.min(iv.endMs, day.endMs)
     if (e <= s) continue
-    const sm = minutesOfDay(s, tz)
-    const em = minutesOfDay(e - 1, tz) // last covered minute
-    startMin = Math.min(startMin, Math.floor(sm / 60) * 60)
-    endMin = Math.max(endMin, Math.ceil(em / 60) * 60)
+    startMs = Math.min(startMs, s - minuteOfHour(s, tz) * 60000)
+    const endMinute = minuteOfHour(e, tz)
+    endMs = Math.max(endMs, endMinute === 0 ? e : e + (60 - endMinute) * 60000)
   }
-  const startMs = day.startMs + startMin * 60000
-  const endMs = day.startMs + endMin * 60000
   return { startMs: Math.max(day.startMs, startMs), endMs: Math.min(day.endMs, endMs) }
 }
 
@@ -73,8 +73,4 @@ export function legendItems(
   }
 }
 
-function minutesOfDay(ms: number, tz: string): number {
-  const hhmm = localHHMM(ms, tz)
-  const [h, m] = hhmm.split(':').map(Number) as [number, number]
-  return h * 60 + m
-}
+const minuteOfHour = (ms: number, tz: string) => Number(localHHMM(ms, tz).slice(3))

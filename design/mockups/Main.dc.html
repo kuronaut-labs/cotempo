@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Today</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff;color:#37352f;font-family:Inter,system-ui,sans-serif}
+a{color:#005bab}a:hover{color:#0075de}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{color:#ffffff}
+.btn-secondary{background:#ffffff;border-color:#e5e3df;color:#37352f}
+.btn-ghost{background:transparent;color:#5d5b54}
+.icon-btn{width:40px;height:40px;padding:0;border-radius:8px;border:1px solid #e5e3df;background:#fff;color:#37352f;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:9999px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5d5b54}
+.field input,.field select{height:44px;box-sizing:border-box;border:1px solid #c8c4be;border-radius:8px;padding:0 12px;font:400 14px Inter,sans-serif;color:#37352f;background:#fff}
+.nav a{color:#5d5b54;text-decoration:none;font-size:14px;font-weight:500;padding:20px 2px;border-bottom:2px solid transparent}
+.nav a.on{color:#37352f;border-bottom-color:#37352f}
+.lane-block{position:absolute;top:8px;bottom:8px;border-radius:6px;color:#fafafa;font-size:12px;font-weight:500;padding:6px 8px;box-sizing:border-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.entry{display:grid;grid-template-columns:12px minmax(0,2fr) minmax(0,1.3fr) 120px 72px minmax(0,1.6fr) 96px;gap:16px;align-items:center;min-height:56px;padding:0 12px;border-bottom:1px solid #ede9e4;font-size:14px}
+@media (max-width:760px){.entry{grid-template-columns:12px minmax(0,1fr) 72px;row-gap:2px;padding:10px 8px}.entry .hide-sm{display:none}.composer-grid{grid-template-columns:1fr 1fr !important}.composer-grid .span-sm{grid-column:1 / -1}}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #ffffff">
+
+  <header style="border-bottom: 1px solid #ede9e4; background: #ffffff">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; min-height: 64px">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #37352f; font-weight: 600; font-size: 16px">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="12" height="5" rx="2.5" fill="{{accent}}"></rect><rect x="8" y="14" width="14" height="5" rx="2.5" fill="#37352f"></rect></svg>
+        Cotempo
+      </a>
+      <nav class="nav" aria-label="Main" style="display: flex; gap: 24px; flex-wrap: wrap">
+        <a href="#" class="on" aria-current="page">Today</a>
+        <a href="Week.dc.html">My week</a>
+        <a href="Approvals.dc.html">Approvals <span class="chip num" style="background: #e6e0f5; color: #391c57; height: 20px; padding: 0 7px; margin-left: 4px">3</span></a>
+        <a href="Reports.dc.html">Reports</a>
+      </nav>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 12px">
+        <label style="position: relative; display: flex; align-items: center">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search clients, projects and jobs</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6f6c66" stroke-width="2" style="position: absolute; left: 12px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input type="search" placeholder="Search" style="height: 40px; width: 200px; box-sizing: border-box; border: 1px solid #e5e3df; border-radius: 8px; padding: 0 12px 0 36px; font: 400 14px Inter, sans-serif; background: #fafaf9; color: #37352f">
+        </label>
+        <button class="icon-btn" aria-label="Account menu, Sam Rivera" style="border-radius: 9999px; background: #f0eeec; border-color: #f0eeec; font-weight: 600; font-size: 13px; color: #37352f">SR</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+
+    <section style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <p style="margin: 0; font-size: 13px; color: #5d5b54">Week 46 · Draft</p>
+        <h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.4px">Thursday, 12 November</h1>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <button class="icon-btn" aria-label="Previous day"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"></path></svg></button>
+        <button class="btn btn-secondary" style="height: 40px">Today</button>
+        <button class="icon-btn" aria-label="Next day"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"></path></svg></button>
+      </div>
+    </section>
+
+    <form aria-label="Add an entry" style="border: 1px solid #e5e3df; border-radius: 12px; box-shadow: 0 4px 12px rgba(15,15,15,.06); padding: 20px; display: flex; flex-direction: column; gap: 12px; background: #ffffff">
+      <div class="composer-grid" style="display: grid; grid-template-columns: minmax(0, 2.2fr) 110px 110px minmax(0, 1.2fr) minmax(0, 1.8fr) auto; gap: 12px; align-items: end">
+        <label class="field span-sm">Job
+          <span style="position: relative; display: flex; align-items: center">
+            <span aria-hidden="true" style="position: absolute; left: 12px; width: 10px; height: 10px; border-radius: 3px; background: #1d4ed8"></span>
+            <input value="Acme · API migration" style="padding-left: 30px; width: 100%">
+          </span>
+        </label>
+        <label class="field">Start<input class="num" value="15:30"></label>
+        <label class="field">End<input class="num" value="17:00"></label>
+        <label class="field">For
+          <select><option>You</option><option>Scout (agent)</option><option>Atlas (agent)</option></select>
+        </label>
+        <label class="field span-sm">Note<input placeholder="What did you work on?"></label>
+        <button type="submit" class="btn btn-primary span-sm" style="background: {{accent}}">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"></path></svg>
+          Add entry
+        </button>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5d5b54">Start fills in from your last entry. Drag across the timeline to set both times.</p>
+    </form>
+
+    <section aria-label="Day totals" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+      <div style="border: 1px solid #e5e3df; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5d5b54">On the clock</span>
+        <span class="num" style="font-size: 28px; font-weight: 600">7:15</span>
+        <span style="font-size: 12px; color: #5d5b54">Overlaps counted once</span>
+      </div>
+      <div style="border: 1px solid #e5e3df; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5d5b54">Effort</span>
+        <span class="num" style="font-size: 28px; font-weight: 600">13:30</span>
+        <span style="font-size: 12px; color: #5d5b54">You and 2 agents, added up</span>
+      </div>
+      <div style="border: 1px solid #f3d9b8; background: #fffaf2; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #793400">Overlap</span>
+        <span class="num" style="font-size: 28px; font-weight: 600; color: #793400">+6:15</span>
+        <span style="font-size: 12px; color: #793400">Effort beyond the clock</span>
+      </div>
+      <div style="border: 1px solid #e5e3df; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; color: #5d5b54">This week</span>
+        <span class="num" style="font-size: 28px; font-weight: 600">29:45 <span style="font-size: 14px; font-weight: 400; color: #5d5b54">of 38:00</span></span>
+        <span aria-hidden="true" style="height: 6px; border-radius: 9999px; background: #f0eeec; overflow: hidden"><span style="display: block; width: 78%; height: 100%; background: #37352f"></span></span>
+      </div>
+    </section>
+
+    <section aria-labelledby="tl-h" style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <h2 id="tl-h" style="margin: 0; font-size: 18px; font-weight: 600">Timeline</h2>
+        <div style="display: flex; gap: 16px; font-size: 12px; color: #5d5b54; flex-wrap: wrap">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #1d4ed8"></span>Acme</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #c2410c"></span>Northwind</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #15803d"></span>Lumen</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: repeating-linear-gradient(45deg, #ca8a04 0 2px, #fef3c7 2px 5px)"></span>Overlap</span>
+        </div>
+      </div>
+      <div style="overflow-x: auto; border: 1px solid #e5e3df; border-radius: 12px">
+        <div aria-hidden="true" style="min-width: 760px; display: grid; grid-template-columns: 120px minmax(0, 1fr)">
+          <div style="border-bottom: 1px solid #ede9e4"></div>
+          <div class="num" style="position: relative; height: 32px; border-bottom: 1px solid #ede9e4; font-size: 11px; color: #5d5b54">
+            <span style="position: absolute; left: 0%; top: 9px; transform: translateX(4px)">08</span>
+            <span style="position: absolute; left: 10%; top: 9px; transform: translateX(-50%)">09</span>
+            <span style="position: absolute; left: 20%; top: 9px; transform: translateX(-50%)">10</span>
+            <span style="position: absolute; left: 30%; top: 9px; transform: translateX(-50%)">11</span>
+            <span style="position: absolute; left: 40%; top: 9px; transform: translateX(-50%)">12</span>
+            <span style="position: absolute; left: 50%; top: 9px; transform: translateX(-50%)">13</span>
+            <span style="position: absolute; left: 60%; top: 9px; transform: translateX(-50%)">14</span>
+            <span style="position: absolute; left: 70%; top: 9px; transform: translateX(-50%)">15</span>
+            <span style="position: absolute; left: 80%; top: 9px; transform: translateX(-50%)">16</span>
+            <span style="position: absolute; left: 90%; top: 9px; transform: translateX(-50%)">17</span>
+          </div>
+
+          <div style="padding: 0 16px; display: flex; align-items: center; font-size: 13px; color: #5d5b54; border-bottom: 1px solid #ede9e4">Overlap</div>
+          <div style="position: relative; height: 20px; border-bottom: 1px solid #ede9e4; background: #fafaf9">
+            <span style="position: absolute; top: 5px; bottom: 5px; left: 15%; width: 25%; border-radius: 3px; background: repeating-linear-gradient(45deg, #ca8a04 0 2px, #fef3c7 2px 6px)"></span>
+            <span style="position: absolute; top: 5px; bottom: 5px; left: 55%; width: 30%; border-radius: 3px; background: repeating-linear-gradient(45deg, #ca8a04 0 2px, #fef3c7 2px 6px)"></span>
+          </div>
+
+          <div style="padding: 0 16px; display: flex; align-items: center; font-size: 14px; font-weight: 500; border-bottom: 1px solid #ede9e4">You</div>
+          <div style="position: relative; height: 56px; border-bottom: 1px solid #ede9e4; background: linear-gradient(90deg, transparent calc(10% - 1px), #f6f5f4 10%, transparent calc(10% + 1px)) 0 0 / 10% 100%">
+            <span class="lane-block" style="left: 10%; width: calc(25% - 2px); background: #1d4ed8">API migration</span>
+            <span class="lane-block" style="left: 35%; width: calc(7.5% - 2px); background: #c2410c">Support</span>
+            <span class="lane-block" style="left: 50%; width: calc(25% - 2px); background: #1d4ed8">API migration</span>
+            <span class="lane-block" style="left: 75%; width: calc(15% - 2px); background: #15803d; outline: 2px dashed #15803d; outline-offset: 2px; background: #dff3e5; color: #126636">Discovery · drafting</span>
+          </div>
+
+          <div style="padding: 0 16px; display: flex; flex-direction: column; justify-content: center; border-bottom: 1px solid #ede9e4">
+            <span style="font-size: 14px; font-weight: 500">Scout</span><span style="font-size: 11px; color: #5d5b54">Agent</span>
+          </div>
+          <div style="position: relative; height: 56px; border-bottom: 1px solid #ede9e4; background: linear-gradient(90deg, transparent calc(10% - 1px), #f6f5f4 10%, transparent calc(10% + 1px)) 0 0 / 10% 100%">
+            <span class="lane-block" style="left: 15%; width: calc(25% - 2px); background: #1d4ed8">Test suite</span>
+            <span class="lane-block" style="left: 55%; width: calc(12.5% - 2px); background: #c2410c">Ticket triage</span>
+          </div>
+
+          <div style="padding: 0 16px; display: flex; flex-direction: column; justify-content: center">
+            <span style="font-size: 14px; font-weight: 500">Atlas</span><span style="font-size: 11px; color: #5d5b54">Agent</span>
+          </div>
+          <div style="position: relative; height: 56px; background: linear-gradient(90deg, transparent calc(10% - 1px), #f6f5f4 10%, transparent calc(10% + 1px)) 0 0 / 10% 100%">
+            <span class="lane-block" style="left: 60%; width: calc(25% - 2px); background: #15803d">Research digest</span>
+            <span style="position: absolute; top: -132px; bottom: 0; left: 71.6%; width: 2px; background: {{accent}}"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="en-h" style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+        <h2 id="en-h" style="margin: 0; font-size: 18px; font-weight: 600">Entries <span class="num" style="font-weight: 400; color: #5d5b54; font-size: 14px">7</span></h2>
+        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #5d5b54">Show
+          <select style="height: 36px; border: 1px solid #e5e3df; border-radius: 8px; padding: 0 8px; font: 400 13px Inter, sans-serif; color: #37352f; background: #fff"><option>Everyone</option><option>Only me</option><option>Agents</option></select>
+        </label>
+      </div>
+      <div role="list" style="border-top: 1px solid #ede9e4">
+        <div role="listitem" class="entry">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #1d4ed8"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">API migration</span><span style="font-size: 12px; color: #5d5b54">Acme · Platform</span></span>
+          <span class="hide-sm"><span class="chip" style="background: #f0eeec; color: #5d5b54">You</span></span>
+          <span class="num hide-sm" style="font-size: 13px">09:00–11:30</span>
+          <span class="num" style="font-size: 13px; font-weight: 600; text-align: right">2:30</span>
+          <span class="hide-sm" style="color: #5d5b54; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Auth endpoints moved to v2</span>
+          <span class="hide-sm" style="display: flex; gap: 4px; justify-content: flex-end">
+            <button class="icon-btn" aria-label="Edit entry" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+            <button class="icon-btn" aria-label="More actions" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+          </span>
+        </div>
+        <div role="listitem" class="entry">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #1d4ed8"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Test suite</span><span style="font-size: 12px; color: #5d5b54">Acme · Platform</span></span>
+          <span class="hide-sm"><span class="chip" style="background: #e6e0f5; color: #391c57">Scout · agent</span></span>
+          <span class="num hide-sm" style="font-size: 13px">09:30–12:00</span>
+          <span class="num" style="font-size: 13px; font-weight: 600; text-align: right">2:30</span>
+          <span class="hide-sm" style="color: #5d5b54; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Regression run on the v2 routes</span>
+          <span class="hide-sm" style="display: flex; gap: 4px; justify-content: flex-end">
+            <button class="icon-btn" aria-label="Edit entry" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+            <button class="icon-btn" aria-label="More actions" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+          </span>
+        </div>
+        <div role="listitem" class="entry">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #c2410c"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Support rota</span><span style="font-size: 12px; color: #5d5b54">Northwind · Helpdesk</span></span>
+          <span class="hide-sm"><span class="chip" style="background: #f0eeec; color: #5d5b54">You</span></span>
+          <span class="num hide-sm" style="font-size: 13px">11:30–12:15</span>
+          <span class="num" style="font-size: 13px; font-weight: 600; text-align: right">0:45</span>
+          <span class="hide-sm" style="color: #5d5b54; font-size: 13px">—</span>
+          <span class="hide-sm" style="display: flex; gap: 4px; justify-content: flex-end">
+            <button class="icon-btn" aria-label="Edit entry" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+            <button class="icon-btn" aria-label="More actions" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+          </span>
+        </div>
+        <div role="listitem" class="entry">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #1d4ed8"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">API migration</span><span style="font-size: 12px; color: #5d5b54">Acme · Platform</span></span>
+          <span class="hide-sm"><span class="chip" style="background: #f0eeec; color: #5d5b54">You</span></span>
+          <span class="num hide-sm" style="font-size: 13px">13:00–15:30</span>
+          <span class="num" style="font-size: 13px; font-weight: 600; text-align: right">2:30</span>
+          <span class="hide-sm" style="color: #5d5b54; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Billing service cut-over</span>
+          <span class="hide-sm" style="display: flex; gap: 4px; justify-content: flex-end">
+            <button class="icon-btn" aria-label="Edit entry" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+            <button class="icon-btn" aria-label="More actions" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+          </span>
+        </div>
+        <div role="listitem" class="entry">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #c2410c"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Ticket triage</span><span style="font-size: 12px; color: #5d5b54">Northwind · Helpdesk</span></span>
+          <span class="hide-sm"><span class="chip" style="background: #e6e0f5; color: #391c57">Scout · agent</span></span>
+          <span class="num hide-sm" style="font-size: 13px">13:30–14:45</span>
+          <span class="num" style="font-size: 13px; font-weight: 600; text-align: right">1:15</span>
+          <span class="hide-sm" style="color: #5d5b54; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">42 tickets labelled and routed</span>
+          <span class="hide-sm" style="display: flex; gap: 4px; justify-content: flex-end">
+            <button class="icon-btn" aria-label="Edit entry" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+            <button class="icon-btn" aria-label="More actions" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+          </span>
+        </div>
+        <div role="listitem" class="entry">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #15803d"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Research digest</span><span style="font-size: 12px; color: #5d5b54">Lumen · Discovery</span></span>
+          <span class="hide-sm"><span class="chip" style="background: #e6e0f5; color: #391c57">Atlas · agent</span></span>
+          <span class="num hide-sm" style="font-size: 13px">14:00–16:30</span>
+          <span class="num" style="font-size: 13px; font-weight: 600; text-align: right">2:30</span>
+          <span class="hide-sm" style="color: #5d5b54; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Competitor pricing summary</span>
+          <span class="hide-sm" style="display: flex; gap: 4px; justify-content: flex-end">
+            <button class="icon-btn" aria-label="Edit entry" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button>
+            <button class="icon-btn" aria-label="More actions" style="border-color: transparent; width: 36px; height: 36px"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+          </span>
+        </div>
+        <div role="listitem" class="entry" style="background: #fafaf9">
+          <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; border: 2px dashed #15803d; box-sizing: border-box"></span>
+          <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">Discovery</span><span style="font-size: 12px; color: #5d5b54">Lumen · Discovery</span></span>
+          <span class="hide-sm"><span class="chip" style="background: #f0eeec; color: #5d5b54">You</span></span>
+          <span class="num hide-sm" style="font-size: 13px">15:30–17:00</span>
+          <span class="num" style="font-size: 13px; font-weight: 600; text-align: right">1:30</span>
+          <span class="hide-sm" style="color: #5d5b54; font-size: 13px">Not saved yet</span>
+          <span class="hide-sm" style="display: flex; gap: 4px; justify-content: flex-end"><button class="btn btn-ghost" style="height: 36px; padding: 0 10px">Discard</button></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5645d4","options":["#5645d4","#37352f","#005bab","#15803d"]},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5645d4' };
+  }
+}
+</script>
+</body>
+</html>

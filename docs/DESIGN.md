@@ -84,6 +84,10 @@ Fills (dots, bars, borders) use the bright value; **text always uses the
 | `--color-warning` `#dd5b00` | `--color-warning-text` `#793400` | premium/over-utilization (text also `--premium-text` `#793400`) |
 | `--color-error` `#e03131` | `--color-error-text` `#b91c1c` | errors, rejected, destructive bg |
 
+Overlap tint: `--overlap-tint-bg` `#fffaf2` with a 1px `--overlap-tint-border`
+`#f3d9b8` and `--premium-text` for the text. It's used on the non-zero Overlap
+card and red-flag callout rows.
+
 ### Pastel badge tints (pill bg + deep text pairs)
 
 mint `#d9f3e1`/`#126636` · rose `#fde0ec`/`#b91c1c` · lavender `#e6e0f5`/`#391c57`
@@ -104,7 +108,8 @@ alongside `--premium-fill` `#ca8a04`.
   `--radius-full` 9999 (chips, radio). Tables/strips: square, by convention.
 - Shadows: `--shadow-1` `0 1px 2px rgba(15,15,15,.04)` (hover, KPI, tooltip) ·
   `--shadow-2` `0 4px 12px rgba(15,15,15,.08)` (resting cards/panels).
-  `--shadow-3` exists for future modals; unused.
+  `--shadow-3` exists for future modals; unused. `--shadow-fab`
+  `0 6px 16px rgba(55,53,47,.25)` is for the phone Add entry floating button only.
 - Fonts: `--font-body` Inter (400/500/600 loaded) · `--font-mono` IBM Plex Mono
   (400/500/600). Loaded via Google Fonts in `__root.tsx`.
 
@@ -241,7 +246,7 @@ purely (`tests/unit/button.test.ts` pattern); keep tooltips on
 `data-tip`; eyeball new work on `/dev/components` first.
 
 **Don't:** add a second accent hue; round tables or strips; use shadows beyond
-level 1–2; animate > 200ms; put chroma on chrome; replace copy (see principle 7);
+level 1–2 (the one exception is `--shadow-fab` on the phone floating button); animate > 200ms; put chroma on chrome; replace copy (see principle 7);
 add dependencies for styling; set `title` on enabled elements (use `data-tip`).
 
 ## Accessibility floor

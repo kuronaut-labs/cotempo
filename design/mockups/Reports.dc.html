@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reports</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff;color:#37352f;font-family:Inter,system-ui,sans-serif}
+a{color:#005bab}a:hover{color:#0075de}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{color:#ffffff}
+.btn-secondary{background:#ffffff;border-color:#e5e3df;color:#37352f}
+.icon-btn{width:40px;height:40px;padding:0;border-radius:8px;border:1px solid #e5e3df;background:#fff;color:#37352f;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:9999px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.seg{height:36px;padding:0 14px;border-radius:9999px;border:1px solid #e5e3df;background:#fff;font:500 13px Inter,sans-serif;color:#37352f;cursor:pointer}
+.seg.on{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
+.nav a{color:#5d5b54;text-decoration:none;font-size:14px;font-weight:500;padding:20px 2px;border-bottom:2px solid transparent}
+.nav a.on{color:#37352f;border-bottom-color:#37352f}
+.tabs a{color:#5d5b54;text-decoration:none;font-size:14px;font-weight:500;padding:10px 2px;border-bottom:2px solid transparent}
+.tabs a.on{color:#37352f;border-bottom-color:#37352f}
+table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+table.t th{font-weight:500;font-size:12px;color:#5d5b54;text-align:right;padding:12px;border-bottom:1px solid #e5e3df}
+table.t td{padding:0 12px;height:52px;border-bottom:1px solid #ede9e4;text-align:right}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td.c{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:13px}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #ffffff">
+
+  <header style="border-bottom: 1px solid #ede9e4">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; min-height: 64px">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #37352f; font-weight: 600; font-size: 16px">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="12" height="5" rx="2.5" fill="{{accent}}"></rect><rect x="8" y="14" width="14" height="5" rx="2.5" fill="#37352f"></rect></svg>
+        Cotempo
+      </a>
+      <nav class="nav" aria-label="Main" style="display: flex; gap: 24px; flex-wrap: wrap">
+        <a href="Main.dc.html">Today</a>
+        <a href="Week.dc.html">My week</a>
+        <a href="Approvals.dc.html">Approvals <span class="chip num" style="background: #e6e0f5; color: #391c57; height: 20px; padding: 0 7px; margin-left: 4px">3</span></a>
+        <a href="#" class="on" aria-current="page">Reports</a>
+      </nav>
+      <div style="margin-left: auto">
+        <button class="icon-btn" aria-label="Account menu, Priya Nair" style="border-radius: 9999px; background: #f0eeec; border-color: #f0eeec; font-weight: 600; font-size: 13px">PN</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+
+    <section style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.4px">Reports</h1>
+        <div role="group" aria-label="Period" style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button class="seg">This week</button>
+          <button class="seg on" aria-pressed="true">Last week</button>
+          <button class="seg">This month</button>
+          <button class="seg">Last month</button>
+          <button class="seg">Custom…</button>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button class="btn btn-secondary">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"></path></svg>
+          Export CSV
+        </button>
+        <button class="btn btn-primary" style="background: {{accent}}">Create invoice</button>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Report views" style="display: flex; gap: 24px; border-bottom: 1px solid #ede9e4; flex-wrap: wrap">
+      <a href="#" class="on" aria-current="page">Overview</a>
+      <a href="#">By job</a>
+      <a href="#">Allocations</a>
+      <a href="#">Leave</a>
+    </nav>
+
+    <p style="margin: 0; font-size: 16px; line-height: 1.55; max-width: 760px">Last week billed <strong class="num" style="font-weight: 600">$18,940.00</strong> across 3 clients. Agents added <strong class="num" style="font-weight: 600">31:15</strong> of effort beyond the clock, most of it on Acme. One week is still waiting for approval.</p>
+
+    <section aria-label="Totals" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+      <div style="border: 1px solid #e5e3df; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5d5b54">Billable</span>
+        <span class="num" style="font-size: 28px; font-weight: 600; color: #15803d">$18,940.00</span>
+        <span style="font-size: 12px; color: #5d5b54">Up $1,210 on the week before</span>
+      </div>
+      <div style="border: 1px solid #e5e3df; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5d5b54">On the clock</span>
+        <span class="num" style="font-size: 28px; font-weight: 600">121:15</span>
+        <span style="font-size: 12px; color: #5d5b54">3 people, 2 agents</span>
+      </div>
+      <div style="border: 1px solid #e5e3df; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 13px; color: #5d5b54">Effort</span>
+        <span class="num" style="font-size: 28px; font-weight: 600">152:30</span>
+        <span style="font-size: 12px; color: #793400">Overlap <span class="num" style="font-weight: 600">+31:15</span></span>
+      </div>
+      <div style="border: 1px solid #e5e3df; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 13px; color: #5d5b54">Weeks approved</span>
+        <span class="num" style="font-size: 28px; font-weight: 600">4 <span style="font-size: 14px; font-weight: 400; color: #5d5b54">of 5</span></span>
+        <span aria-hidden="true" style="height: 6px; border-radius: 9999px; background: #f0eeec; overflow: hidden"><span style="display: block; width: 80%; height: 100%; background: #1aae39"></span></span>
+      </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <section aria-labelledby="cl-h" style="flex: 1 1 320px; border: 1px solid #e5e3df; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="cl-h" style="margin: 0; font-size: 18px; font-weight: 600">By client</h2>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Acme</span><span class="num" style="font-size: 13px">$9,820.00</span></div>
+          <span aria-hidden="true" style="height: 10px; border-radius: 9999px; background: #f0eeec; overflow: hidden"><span style="display: block; width: 52%; height: 100%; background: #1d4ed8"></span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Lumen</span><span class="num" style="font-size: 13px">$5,410.00</span></div>
+          <span aria-hidden="true" style="height: 10px; border-radius: 9999px; background: #f0eeec; overflow: hidden"><span style="display: block; width: 29%; height: 100%; background: #15803d"></span></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Northwind</span><span class="num" style="font-size: 13px">$3,710.00</span></div>
+          <span aria-hidden="true" style="height: 10px; border-radius: 9999px; background: #f0eeec; overflow: hidden"><span style="display: block; width: 19%; height: 100%; background: #c2410c"></span></span>
+        </div>
+        <a href="#" style="font-size: 13px">See every job</a>
+      </section>
+
+      <section aria-labelledby="pp-h" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="pp-h" style="margin: 0; font-size: 18px; font-weight: 600">By person</h2>
+        <div style="overflow-x: auto; border: 1px solid #e5e3df; border-radius: 12px">
+          <table class="t">
+            <thead><tr><th scope="col">Who</th><th scope="col">Effort</th><th scope="col">Billable</th><th scope="col">Week</th></tr></thead>
+            <tbody>
+              <tr><td><span style="font-weight: 500">Jo Chen</span></td><td class="c">40:00</td><td class="c">$5,200.00</td><td><span class="chip" style="background: #d9f3e1; color: #126636">Approved</span></td></tr>
+              <tr><td><span style="font-weight: 500">Sam Rivera</span></td><td class="c">38:15</td><td class="c">$4,717.50</td><td><span class="chip" style="background: #e6e0f5; color: #391c57">Submitted</span></td></tr>
+              <tr><td><span style="font-weight: 500">Mei Ito</span></td><td class="c">37:00</td><td class="c">$4,050.00</td><td><span class="chip" style="background: #d9f3e1; color: #126636">Approved</span></td></tr>
+              <tr><td><span style="display: flex; flex-direction: column"><span style="font-weight: 500">Scout</span><span style="font-size: 12px; color: #5d5b54">Agent · Sam</span></span></td><td class="c">21:30</td><td class="c">$2,902.50</td><td><span class="chip" style="background: #d9f3e1; color: #126636">Approved</span></td></tr>
+              <tr><td><span style="display: flex; flex-direction: column"><span style="font-weight: 500">Atlas</span><span style="font-size: 12px; color: #5d5b54">Agent · Mei</span></span></td><td class="c">15:45</td><td class="c">$2,070.00</td><td><span class="chip" style="background: #d9f3e1; color: #126636">Approved</span></td></tr>
+            </tbody>
+            <tfoot><tr style="background: #fafaf9"><td style="font-weight: 600">Total</td><td class="c" style="font-weight: 600">152:30</td><td class="c" style="font-weight: 600">$18,940.00</td><td></td></tr></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5645d4","options":["#5645d4","#37352f","#005bab","#15803d"]},"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5645d4' };
+  }
+}
+</script>
+</body>
+</html>

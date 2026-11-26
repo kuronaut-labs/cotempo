@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Approvals</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff;color:#37352f;font-family:Inter,system-ui,sans-serif}
+a{color:#005bab}a:hover{color:#0075de}
+.num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn-primary{color:#ffffff}
+.btn-secondary{background:#ffffff;border-color:#e5e3df;color:#37352f}
+.icon-btn{width:40px;height:40px;padding:0;border-radius:8px;border:1px solid #e5e3df;background:#fff;color:#37352f;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:9999px;font:600 12px Inter,sans-serif;white-space:nowrap}
+.nav a{color:#5d5b54;text-decoration:none;font-size:14px;font-weight:500;padding:20px 2px;border-bottom:2px solid transparent}
+.nav a.on{color:#37352f;border-bottom-color:#37352f}
+.q{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;padding:14px 16px;border:1px solid transparent;border-radius:10px;background:transparent;font:inherit;color:inherit;cursor:pointer}
+.q.on{background:#f6f5f4;border-color:#e5e3df}
+.bar{display:flex;flex-direction:column-reverse;width:100%;max-width:44px;height:140px;border-radius:6px;overflow:hidden;background:#f6f5f4}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #ffffff">
+
+  <header style="border-bottom: 1px solid #ede9e4">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 32px; flex-wrap: wrap; min-height: 64px">
+      <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #37352f; font-weight: 600; font-size: 16px">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="12" height="5" rx="2.5" fill="{{accent}}"></rect><rect x="8" y="14" width="14" height="5" rx="2.5" fill="#37352f"></rect></svg>
+        Cotempo
+      </a>
+      <nav class="nav" aria-label="Main" style="display: flex; gap: 24px; flex-wrap: wrap">
+        <a href="Main.dc.html">Today</a>
+        <a href="Week.dc.html">My week</a>
+        <a href="#" class="on" aria-current="page">Approvals <span class="chip num" style="background: #e6e0f5; color: #391c57; height: 20px; padding: 0 7px; margin-left: 4px">3</span></a>
+        <a href="Reports.dc.html">Reports</a>
+      </nav>
+      <div style="margin-left: auto">
+        <button class="icon-btn" aria-label="Account menu, Priya Nair" style="border-radius: 9999px; background: #f0eeec; border-color: #f0eeec; font-weight: 600; font-size: 13px">PN</button>
+      </div>
+    </div>
+  </header>
+
+  <main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+
+    <section style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <p style="margin: 0; font-size: 13px; color: #5d5b54">3 weeks waiting · oldest 3 days</p>
+        <h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 600; letter-spacing: -0.4px">Approvals</h1>
+      </div>
+      <button class="btn btn-secondary">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"></path></svg>
+        Approve 2 weeks with no flags
+      </button>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+      <section aria-label="Waiting for approval" style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 4px">
+        <button class="q on" aria-current="true">
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-weight: 600">Sam Rivera</span><span class="num" style="font-size: 13px; font-weight: 600">38:15</span></span>
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px; color: #5d5b54">2 – 8 Nov</span><span class="chip" style="background: #fef7d6; color: #793400; height: 22px">1 to check</span></span>
+        </button>
+        <button class="q">
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-weight: 600">Scout <span style="font-weight: 400; font-size: 12px; color: #5d5b54">agent · Sam</span></span><span class="num" style="font-size: 13px; font-weight: 600">21:30</span></span>
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px; color: #5d5b54">2 – 8 Nov</span><span class="chip" style="background: #d9f3e1; color: #126636; height: 22px">No flags</span></span>
+        </button>
+        <button class="q">
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-weight: 600">Jo Chen</span><span class="num" style="font-size: 13px; font-weight: 600">40:00</span></span>
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="font-size: 13px; color: #5d5b54">2 – 8 Nov</span><span class="chip" style="background: #d9f3e1; color: #126636; height: 22px">No flags</span></span>
+        </button>
+      </section>
+
+      <section aria-labelledby="det-h" style="flex: 999 1 560px; min-width: 0; border: 1px solid #e5e3df; border-radius: 12px; box-shadow: 0 4px 12px rgba(15,15,15,.06); padding: 24px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <h2 id="det-h" style="margin: 0; font-size: 22px; font-weight: 600">Sam Rivera · 2 – 8 November</h2>
+            <span style="font-size: 13px; color: #5d5b54">Submitted Monday 9 Nov, 09:12</span>
+          </div>
+          <span class="chip" style="background: #e6e0f5; color: #391c57">Submitted</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+          <div style="background: #fafaf9; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; color: #5d5b54">Billable</span>
+            <span class="num" style="font-size: 22px; font-weight: 600; color: #15803d">$4,717.50</span>
+          </div>
+          <div style="background: #fafaf9; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; color: #5d5b54">On the clock</span>
+            <span class="num" style="font-size: 22px; font-weight: 600">38:15</span>
+          </div>
+          <div style="background: #fafaf9; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; color: #5d5b54">Overlap</span>
+            <span class="num" style="font-size: 22px; font-weight: 600; color: #793400">+0:00</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <h3 style="margin: 0; font-size: 14px; font-weight: 600">Day by day</h3>
+          <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; align-items: end; justify-items: center">
+            <div class="bar"><span style="height: 60px; background: #1d4ed8"></span><span style="height: 37.5px; background: #15803d"></span><span style="height: 15px; background: #c2410c"></span><span style="height: 7.5px; background: #a16207"></span></div>
+            <div class="bar"><span style="height: 52.5px; background: #1d4ed8"></span><span style="height: 45px; background: #15803d"></span><span style="height: 11.25px; background: #c2410c"></span><span style="height: 11.25px; background: #a16207"></span></div>
+            <div class="bar" style="outline: 2px solid #dd5b00; outline-offset: 3px"><span style="height: 75px; background: #1d4ed8"></span><span style="height: 22.5px; background: #15803d"></span><span style="height: 15px; background: #c2410c"></span><span style="height: 7.5px; background: #a16207"></span></div>
+            <div class="bar"><span style="height: 37.5px; background: #1d4ed8"></span><span style="height: 60px; background: #15803d"></span><span style="height: 11.25px; background: #c2410c"></span><span style="height: 11.25px; background: #a16207"></span></div>
+            <div class="bar"><span style="height: 45px; background: #1d4ed8"></span><span style="height: 33.75px; background: #15803d"></span><span style="height: 15px; background: #c2410c"></span></div>
+            <div class="bar"></div>
+            <div class="bar"></div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; text-align: center; font-size: 12px; color: #5d5b54">
+            <span>Mon<br><span class="num" style="color: #37352f">8:00</span></span>
+            <span>Tue<br><span class="num" style="color: #37352f">8:00</span></span>
+            <span>Wed<br><span class="num" style="color: #793400">8:00</span></span>
+            <span>Thu<br><span class="num" style="color: #37352f">8:00</span></span>
+            <span>Fri<br><span class="num" style="color: #37352f">6:15</span></span>
+            <span>Sat<br><span class="num">–</span></span>
+            <span>Sun<br><span class="num">–</span></span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-size: 14px; font-weight: 600">Worth a look</h3>
+          <div style="display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 10px; background: #fffaf2; border: 1px solid #f3d9b8; flex-wrap: wrap">
+            <span aria-hidden="true" style="width: 28px; height: 28px; flex: none; border-radius: 9999px; background: #fef7d6; color: #793400; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">!</span>
+            <span style="flex: 1; min-width: 200px; font-size: 14px">Wednesday: <strong style="font-weight: 600">API migration</strong> runs 17:10–21:40, later than Sam’s usual finish.</span>
+            <a href="#" style="font-size: 13px">Open entry</a>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #ede9e4; padding-top: 20px">
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5d5b54">Comment for Sam <span style="color: #6f6c66">(needed if you send it back)</span>
+            <textarea rows="2" placeholder="e.g. Please split Wednesday evening onto its own entry" style="box-sizing: border-box; border: 1px solid #c8c4be; border-radius: 8px; padding: 10px 12px; font: 400 14px Inter, sans-serif; color: #37352f; resize: vertical"></textarea>
+          </label>
+          <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap">
+            <button class="btn btn-secondary">Send back</button>
+            <button class="btn btn-primary" style="background: {{accent}}">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5L20 7"></path></svg>
+              Approve week
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#5645d4","options":["#5645d4","#37352f","#005bab","#15803d"]},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#5645d4' };
+  }
+}
+</script>
+</body>
+</html>
